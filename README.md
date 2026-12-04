@@ -11,13 +11,13 @@ Each simulated day:
 1. **News moves the true value.** The asset's true value follows a random walk.
 2. **Informed traders** observe the true value. They buy when the price is below it and sell when it is above it, trading more when the gap is larger.
 3. **Uninformed traders** cannot see the true value.
-   - Some are **trend chasers**: they buy after a price rise and sell after a fall.
-   - The rest **trade randomly**.
+   - Each day, each uninformed trader acts as a **trend chaser** with some probability (50% by default): they buy after a price rise and sell after a fall.
+   - Otherwise they **trade randomly**.
 4. **A market maker** raises the price when there are more buy orders than sell orders, and lowers it otherwise.
 
 **Version 2 adds panic.** Trend chasers also watch how far the price has moved from its 50-day average. The further it strays, the more of them conclude that the move has gone too far and trade against the trend, selling after large rises and buying after large falls. At a 30% deviation, every chaser reverses.
 
-The key outcome is the **average gap between the market price and the true value**. Each result is averaged over 20 simulation runs of 1,000 days with 200 traders.
+The key outcome is the **average gap between the market price and the true value**. The price-path figures show individual simulations with 200 traders over 300 days in v1 and 600 days in v2. In the parameter sweeps, each point reports the mean absolute pricing error across 20 runs of 1,000 days each.
 
 ## Results
 
@@ -25,7 +25,7 @@ The key outcome is the **average gap between the market price and the true value
 
 ![Price paths, v1](figures/fig1_price_paths.png)
 
-When 20% of traders are informed, trend chasers push the price into a bubble that keeps growing. At 50%, the price closely follows the true value.
+When 20% of traders are informed, trend chasers push the price into a runaway move away from the true value. In this run it is an ever-growing bubble, but in other runs the price runs away downward instead (see Limitations). At 50%, the price closely follows the true value.
 
 ![Tipping point, v1](figures/fig2_tipping_point.png)
 
@@ -36,7 +36,7 @@ Price accuracy does not improve gradually as the informed share rises. It change
 
 The more trend-chasing there is, the more informed traders a market needs to keep prices anchored.
 
-### v2: panic turns endless bubbles into boom–bust cycles
+### v2: panic turns runaway prices into boom–bust cycles
 
 ![Boom-bust cycles, v2](figures/v2_fig1_boom_bust.png)
 
@@ -55,6 +55,7 @@ When informed traders are scarce, panic keeps prices much closer to the true val
 - **Parameters are illustrative, not calibrated.** The 50-day window, 30% panic threshold, price impact and trader counts were chosen by hand rather than estimated from market data.
 - **Traders within a group are identical.** Real traders differ in how much they chase trends, how easily they panic and how much they trade.
 - **Behavior does not adapt.** Traders never learn from past booms and busts or switch strategies.
+- **There is no price floor.** In the baseline setting with 10% informed traders and 50% trend chasing among uninformed traders, prices fell below zero in 12 of 20 v1 runs. The large average pricing error therefore reflects both upward and downward departures from fundamental value. No v2 run in these settings fell below zero.
 - **The market structure is minimal.** There are no budgets, short-selling limits or networks through which traders influence each other.
 
 ## Possible extensions
